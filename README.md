@@ -39,6 +39,8 @@
   - [安装 Tailscale / installTailscale](#安装-tailscale--installtailscale)
   - [安装 Tailnet DERP 服务器 / installTailnetDerpServer](#安装-tailnet-derp-服务器--installtailnetderpserver)
   - [安装 Tor / installTor](#安装-tor--installtor)
+- [网络配置 / Network](#网络配置--network)
+  - [让本机直连网段优先于隧道路由 / installLocalRoutePriority](#让本机直连网段优先于隧道路由--installlocalroutepriority)
 - [Podman 容器管理 / Podman](#podman-容器管理--podman)
   - [禁用自动升级定时器 / disableAutoUpdateTimer](#禁用自动升级定时器--disableautoupdatetimer)
   - [启用新容器的自动升级 / newAutoUpdateContainer](#启用新容器的自动升级--newautoupdatecontainer)
@@ -274,6 +276,32 @@ curl -fsSL https://sh.soraharu.com/ServerMaintenance/Module/installTailnetDerpSe
 
 ```bash
 curl -fsSL https://sh.soraharu.com/ServerMaintenance/Module/installTor.sh | sudo bash
+```
+
+### 网络配置 / Network
+
+#### 让本机直连网段优先于隧道路由 / installLocalRoutePriority
+
+```bash
+curl -fsSL https://sh.soraharu.com/ServerMaintenance/Network/installLocalRoutePriority.sh | sudo bash
+```
+
+适用场景：主机自身位于 Tailscale（或 ZeroTier / WireGuard 等）通告的子网内，且已启用 `accept-routes`。此时隧道会写入一条比本机直连网段更具体的路由，导致本机访问同网段设备时流量被送进隧道，表现为「网关能通、同网段其他设备不通」，或对端回包被送进隧道丢失。
+
+验证：
+
+```bash
+/usr/local/sbin/local-route-priority status 10.31.3.135 10.32.0.4
+```
+
+判定标准：直连网段的目标应显示 `dev <物理网卡>`，隧道网段的目标应显示 `dev tailscale0 table 52`。
+
+如需移除：
+
+```bash
+systemctl disable --now local-route-priority.service
+rm -f /etc/systemd/system/local-route-priority.service /usr/local/sbin/local-route-priority
+systemctl daemon-reload
 ```
 
 ### Podman 容器管理 / Podman
