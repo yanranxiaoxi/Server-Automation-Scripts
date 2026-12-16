@@ -75,6 +75,8 @@
   - [系统内核参数配置 / sysctl](#系统内核参数配置--sysctl-3)
 - [redis](#redis)
   - [系统内核参数配置 / sysctl](#系统内核参数配置--sysctl-4)
+- [sing-box](#sing-box)
+  - [系统内核参数配置 / sysctl](#系统内核参数配置--sysctl-5)
 - [typecho](#typecho)
   - [定时任务 / cron](#定时任务--cron-5)
 
@@ -453,6 +455,14 @@ curl -fsSL https://sh.soraharu.com/Container/mastodon/sysctl.sh | sudo bash
 
 ```bash
 curl -fsSL https://sh.soraharu.com/Container/redis/sysctl.sh | sudo bash
+```
+
+### sing-box
+
+#### 系统内核参数配置 / sysctl
+
+```bash
+curl -fsSL https://sh.soraharu.com/Container/sing-box/sysctl.sh | sudo bash
 ```
 
 ### typecho
