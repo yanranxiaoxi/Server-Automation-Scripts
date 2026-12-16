@@ -38,6 +38,7 @@
   - [安装 NVIDIA 驱动程序 / installNvidiaDriver](#安装-nvidia-驱动程序--installnvidiadriver)
   - [安装 Tailscale / installTailscale](#安装-tailscale--installtailscale)
   - [安装 Tailnet DERP 服务器 / installTailnetDerpServer](#安装-tailnet-derp-服务器--installtailnetderpserver)
+  - [安装 sing-box 代理服务 / installSingBox](#安装-sing-box-代理服务--installsingbox)
   - [安装 Tor / installTor](#安装-tor--installtor)
 - [网络配置 / Network](#网络配置--network)
   - [让本机直连网段优先于隧道路由 / installLocalRoutePriority](#让本机直连网段优先于隧道路由--installlocalroutepriority)
@@ -271,6 +272,22 @@ curl -fsSL https://sh.soraharu.com/ServerMaintenance/Module/installTailscale.sh 
 ```bash
 curl -fsSL https://sh.soraharu.com/ServerMaintenance/Module/installTailnetDerpServer.sh | sudo bash -s -- "${derpDomain}"
 ```
+
+#### 安装 sing-box 代理服务 / installSingBox
+
+```bash
+curl -fsSL https://sh.soraharu.com/ServerMaintenance/Module/installSingBox.sh | sudo bash -s -- "${realityDomain}" "${overwrite}"
+```
+
+在 `podman1` 网络上部署 sing-box 容器（`10.90.0.96` / `fd00::1:8:96`），同时提供 VLESS + REALITY + Vision（`51308/tcp`）与 Hysteria2（`51308/udp`）。`${realityDomain}` 为 REALITY 伪装域名，例如 `www.usc.edu`；`${overwrite}` 留空，或传入 `true` 以覆盖已有配置（旧文件备份为 `*.bak.<时间>`，全部密钥会更换）。
+
+脚本会自动生成密钥与 Hysteria2 自签证书（`CN=bing.com`），写入 `/podmandirectory/sing-box/` 与 `/etc/containers/systemd/sing-box.container`，校验配置后启动服务，并打印 Mihomo / OpenClash 节点配置。
+
+脚本执行完成后续执行：
+
+1. 在外部防火墙放行 `51308/tcp` 与 `51308/udp`
+2. 将打印的节点配置中的两处 `name` 改为自己的节点名称，粘贴到订阅面板的「手动节点」
+3. 如 `server` 显示为 `<服务器公网 IP>`，手动填写服务器公网 IP
 
 #### 安装 Tor / installTor
 
